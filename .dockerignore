@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+.git/
+clients.db
+test.db
+.pytest_cache/
