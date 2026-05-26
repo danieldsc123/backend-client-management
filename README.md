@@ -54,9 +54,12 @@ backend-client-management/
 │   └── main.py
 │
 ├── tests/
+│   ├── conftest.py
 │   ├── test_clients.py
 │   └── test_webhooks.py
 │
+├── .dockerignore
+├── .gitignore
 ├── Dockerfile
 ├── docker-compose.yml
 ├── requirements.txt
@@ -72,7 +75,7 @@ backend-client-management/
 Endpoint:
 
 ```http
-POST /clientes
+POST /clientes/
 ```
 
 Fluxo:
@@ -126,11 +129,15 @@ Eventos de webhook são controlados através do `event_id`, impedindo reprocessa
 git clone <repo_url>
 ```
 
+---
+
 ## 2. Criar ambiente virtual
 
 ```bash
 python -m venv venv
 ```
+
+---
 
 ## 3. Ativar ambiente virtual
 
@@ -140,11 +147,15 @@ python -m venv venv
 .\venv\Scripts\Activate.ps1
 ```
 
+---
+
 ## 4. Instalar dependências
 
 ```bash
 pip install -r requirements.txt
 ```
+
+---
 
 ## 5. Executar aplicação
 
@@ -159,16 +170,20 @@ uvicorn app.main:app --reload
 ## Build e execução
 
 ```bash
-docker compose up --build
+docker compose up -d --build
 ```
 
-API disponível em:
+---
+
+## API disponível em
 
 ```text
 http://localhost:8000
 ```
 
-Swagger:
+---
+
+## Documentação Swagger
 
 ```text
 http://localhost:8000/docs
@@ -184,10 +199,20 @@ http://localhost:8000/docs
 pytest
 ```
 
+---
+
 ## Dentro do Docker
 
 ```bash
 docker compose exec api pytest
+```
+
+---
+
+# Resultado dos Testes
+
+```bash
+4 passed
 ```
 
 ---
@@ -226,14 +251,17 @@ curl -X POST "http://127.0.0.1:8000/webhooks/pipefy/card-updated" \
 
 # Integração GraphQL Pipefy
 
-As mutations GraphQL foram estruturadas com base na documentação oficial do Pipefy, simulando:
-- criação de cards (`createCard`)
-- atualização de campos (`updateCardField`)
+As mutations GraphQL foram estruturadas seguindo a sintaxe oficial da documentação pública do Pipefy.
 
-As mutations estão centralizadas em:
+A aplicação simula:
+- criação de cards utilizando `createCard`
+- atualização de campos utilizando `updateCardField`
+
+As mutations e payloads foram desacoplados da regra de negócio e centralizados em:
 
 ```text
 app/graphql/mutations.py
+app/services/pipefy_service.py
 ```
 
 ---
@@ -241,22 +269,35 @@ app/graphql/mutations.py
 # Testes Implementados
 
 - criação de cliente
-- prioridade alta
-- prioridade normal
+- processamento de webhook
+- regra de prioridade alta
+- regra de prioridade normal
 - bloqueio de evento duplicado
+- validação de idempotência
 
 ---
 
 # Visão de Produção AWS
 
-Em um ambiente de produção, a aplicação poderia escalar utilizando:
+Em um ambiente de produção, essa arquitetura poderia escalar utilizando:
 
-- API Gateway
-- AWS Lambda
-- Amazon RDS
-- Amazon DynamoDB
-- SQS para filas de webhook
-- CloudWatch para observabilidade
+- API Gateway para gerenciamento das requisições HTTP
+- AWS Lambda para processamento serverless
+- Amazon RDS para persistência relacional
+- Amazon DynamoDB para controle rápido de eventos idempotentes
+- Amazon SQS para filas de webhook
+- CloudWatch para logs e observabilidade
+
+---
+
+# Melhorias Futuras
+
+- autenticação JWT
+- integração real com API do Pipefy
+- PostgreSQL em produção
+- CI/CD com GitHub Actions
+- observabilidade e métricas
+- retry automático para webhooks
 
 ---
 
@@ -264,5 +305,5 @@ Em um ambiente de produção, a aplicação poderia escalar utilizando:
 
 Daniel Carvalho
 
-- LinkedIn:
-- GitHub:
+- LinkedIn: https://www.linkedin.com/in/daniel-dscarvalho/
+- GitHub: https://github.com/danieldsc123
